@@ -1,0 +1,20 @@
+# AgriTrails frontend
+
+Open `index.html` in a browser or serve this directory on a static web host. Keep the directory structure intact. No installation or build is needed.
+
+The pages use HTML, CSS and browser JavaScript adapted from `Radicalpanther/agrit` at `ef2b76c`. The original photo URLs and map tiles require an internet connection. Fonts, styles, icons and translation files are included.
+
+## Preview
+
+Explore the 18 sample farms, search by destination, select a harvest month, and open a farm to preview its booking form. The language menu offers English, Hindi and Marathi. On the login page, choose a demo role and click Sign in to see the corresponding dashboard.
+
+The preview uses the source project's sample data. It stores the demo role in session storage and the language in local storage. It does not authenticate real accounts, submit bookings, save dashboard edits, send messages, or connect to Supabase. Live records, chat responses and confirmed trip maps require the original services.
+
+## Files
+
+- `index.html` loads the stylesheet, assets, scripts and page container.
+- `site.js` handles local navigation, translations, icons, preview sessions and data.
+- `dom.js` updates the page using the browser DOM.
+- `app/` and `components/` contain the page layouts and their interactions.
+- `lib/` contains sample data and calculations for prices and environmental impact.
+- `assets/` includes Leaflet and Lucide licensing information.
