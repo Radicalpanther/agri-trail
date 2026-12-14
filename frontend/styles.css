@@ -1081,3 +1081,30 @@ main,.dashboard-page,.farm-detail-page{padding-bottom:calc(80px + env(safe-area-
 }
 @keyframes pulse{50%{opacity:.5}
 }
+
+/* Keep the old view visible until its replacement is ready. */
+@media (prefers-reduced-motion:no-preference) {
+  ::view-transition-old(root),::view-transition-new(root) {
+    animation-duration:240ms;
+    animation-timing-function:cubic-bezier(.25,.7,.3,1);
+  }
+  :where(button,.text-btn,.outline-btn,.view-stay-btn,.main-nav a,.farm-card) {
+    transition:background-color 180ms ease,color 180ms ease,border-color 180ms ease,
+      box-shadow 180ms ease,scale 140ms ease;
+  }
+  :is(button,.primary-btn,.login-btn,.outline-btn,.text-btn):not(:disabled):active {
+    scale:.975;
+  }
+  .main-nav.is-open,[role=listbox],.tourist-travel-map-collapsible[open]>div {
+    animation:reveal-panel 200ms ease-out;
+  }
+  @keyframes reveal-panel {
+    from {opacity:0;translate:0 -5px}
+    to {opacity:1;translate:0 0}
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  html {scroll-behavior:auto}
+  button,a,.farm-card,.farm-image img {transition:none!important}
+  .primary-btn:hover,.login-btn:hover {transform:none}
+}

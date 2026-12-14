@@ -68,14 +68,6 @@ function LoginForm() {
                     ? '/dashboard'
                     : '/';
             router.push(destination);
-            router.refresh();
-            if (typeof window !== 'undefined') {
-                setTimeout(() => {
-                    if (window.location.pathname === '/login') {
-                        window.location.href = destination;
-                    }
-                }, 200);
-            }
         }
         catch {
             setErrorMsg(t('unexpectedError'));
@@ -127,7 +119,6 @@ function LoginForm() {
                         ? '/dashboard'
                         : '/';
                 router.push(destination);
-                router.refresh();
             }
             else {
                 setInfoMsg(t('registrationEmailNote'));
@@ -157,7 +148,7 @@ function LoginForm() {
                     paddingBottom: '12px',
                 } },
                 h("button", { type: "button", onClick: () => {
-                        setMode('login');
+                        if (mode !== 'login') changeView(()=>setMode('login'));
                         setErrorMsg(null);
                         setInfoMsg(null);
                     }, style: {
@@ -170,7 +161,7 @@ function LoginForm() {
                         cursor: 'pointer',
                     } }, t('signInTab')),
                 h("button", { type: "button", onClick: () => {
-                        setMode('register');
+                        if (mode !== 'register') changeView(()=>setMode('register'));
                         setErrorMsg(null);
                         setInfoMsg(null);
                     }, style: {

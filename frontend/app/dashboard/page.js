@@ -20,6 +20,10 @@ function PortalPhoto({farm}) {
     return failed ? h('span',{className:'farm-initials','aria-label':farm.name},initials)
         : h('img',{src:farm.image_url,alt:farm.name,onError:()=>setFailed(true)});
 }
+function useExpandableList() {
+    const [expanded, setExpanded] = ui.useState(false);
+    return [expanded, update=>changeView(()=>setExpanded(update))];
+}
 function DashboardPage() {
     const t = (0, i18n.useTranslations)('dashboard');
     const tBooking = (0, i18n.useTranslations)('booking');
@@ -89,9 +93,9 @@ function DashboardPage() {
     const [productStock, setProductStock] = (0, ui.useState)(20);
     const [productSubmitting, setProductSubmitting] = (0, ui.useState)(false);
     const [productError, setProductError] = (0, ui.useState)(null);
-    const [showAllProducts, setShowAllProducts] = (0, ui.useState)(false);
-    const [showAllFarms, setShowAllFarms] = (0, ui.useState)(false);
-    const [showAllBookings, setShowAllBookings] = (0, ui.useState)(false);
+    const [showAllProducts, setShowAllProducts] = useExpandableList();
+    const [showAllFarms, setShowAllFarms] = useExpandableList();
+    const [showAllBookings, setShowAllBookings] = useExpandableList();
     const [viewMode, setViewMode] = (0, ui.useState)('farmer');
     const [touristData, setTouristData] = (0, ui.useState)(null);
     const [touristLoading, setTouristLoading] = (0, ui.useState)(false);

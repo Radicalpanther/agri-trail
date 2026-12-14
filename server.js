@@ -9,12 +9,13 @@ const app = express();
 const port = 3000;
 const host = '0.0.0.0';
 
-// Serve static assets from public directory
+// Prefer the standalone frontend while retaining the original public assets.
+app.use(express.static(path.join(__dirname, 'frontend')));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Fallback to index.html for any route
 app.use((req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  res.sendFile(path.join(__dirname, 'frontend', 'index.html'));
 });
 
 app.listen(port, host, () => {

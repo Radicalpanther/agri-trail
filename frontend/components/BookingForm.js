@@ -304,7 +304,7 @@ function BookingForm({ farm, produce }) {
                         gap: '8px',
                         marginBottom: '18px',
                     } },
-                    h("button", { type: "button", onClick: () => setVisitType('day'), style: {
+                    h("button", { type: "button", onClick: () => changeView(()=>setVisitType('day')), style: {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -321,7 +321,7 @@ function BookingForm({ farm, produce }) {
                         h(lucide_ui.Sun, { size: 15 }),
                         " ",
                         t('dayVisit')),
-                    h("button", { type: "button", onClick: () => setVisitType('overnight'), style: {
+                    h("button", { type: "button", onClick: () => changeView(()=>setVisitType('overnight')), style: {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -431,7 +431,7 @@ function BookingForm({ farm, produce }) {
                                     h("strong", { style: { color: 'var(--ink)', fontSize: '12.5px' } }, (0, money_1.formatRupees)(lineTotal, locale)))))));
                     })),
                     produce.length > 6 && (h("div", { style: { marginTop: '10px' } },
-                        h("button", { type: "button", onClick: () => setShowAllProduce(!showAllProduce), style: {
+                        h("button", { type: "button", onClick: () => changeView(()=>setShowAllProduce(!showAllProduce)), style: {
                                 background: 'transparent',
                                 border: 'none',
                                 color: 'var(--forest)',

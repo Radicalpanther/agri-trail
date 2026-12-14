@@ -81,7 +81,6 @@ function Header() {
         setRole(null);
         setMenuOpen(false);
         router.push('/');
-        router.refresh();
     };
     const isHome = pathname === '/';
     const isExplore = pathname.startsWith('/explore') || pathname.startsWith('/farms');

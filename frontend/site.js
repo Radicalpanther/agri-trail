@@ -1,8 +1,9 @@
 'use strict';
-const params = new URLSearchParams(location.search);
-const route = params.get('page') || '/';
+let params = new URLSearchParams(location.search);
+let route = params.get('page') || '/';
 params.delete('page');
-const language = ['en','hi','mr'].find(l=>l===localStorage.getItem('language')) || 'en';
+const readLanguage = () => ['en','hi','mr'].find(l=>l===localStorage.getItem('language')) || 'en';
+let language = readLanguage();
 document.documentElement.lang = language;
 
 function localUrl(path) {
@@ -10,13 +11,62 @@ function localUrl(path) {
   if (url.pathname !== '/') url.searchParams.set('page',url.pathname);
   return 'index.html'+url.search+url.hash;
 }
-let navigating = false;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function changeView(update) {
+  if (document.startViewTransition && !reducedMotion.matches) {
+    document.startViewTransition(update);
+  } else {
+    update();
+  }
+}
+
+// Keep the current document, including the scrollable filter bar and loaded images.
+history.scrollRestoration = 'manual';
+function showLocation(restoreY) {
+  const next = new URLSearchParams(location.search);
+  const nextRoute = next.get('page') || '/';
+  next.delete('page');
+  const samePage = nextRoute === route;
+  const anchor = document.getElementById(location.hash.slice(1));
+  if (samePage && anchor && restoreY == null) {
+    anchor.scrollIntoView({behavior:reducedMotion.matches?'instant':'smooth'});
+    return;
+  }
+  changeView(() => {
+    route = nextRoute;
+    params = next;
+    render();
+    if (restoreY != null) window.scrollTo({top:restoreY,behavior:'instant'});
+    else if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});
+    else if (!samePage || route !== '/explore') window.scrollTo({top:0,behavior:'instant'});
+  });
+}
+function navigate(url) {
+  if (url.href !== location.href) {
+    history.replaceState({y:scrollY},'');
+    history.pushState(null,'',url);
+  }
+  showLocation();
+}
+window.addEventListener('popstate',event=>showLocation(event.state?.y));
+document.addEventListener('click',event=>{
+  const link = event.target.closest('a[href]');
+  if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey ||
+      event.shiftKey || event.altKey || link.target || link.hasAttribute('download')) return;
+  if (!link.getAttribute('href').startsWith('index.html')) return;
+  event.preventDefault();
+  navigate(new URL(link.href));
+});
 const router = {
-  push(path) {
-    navigating = true;
-    location.assign(localUrl(path));
-  },
-  refresh() { if (!navigating) location.reload(); }
+  push(path) { navigate(new URL(localUrl(path),location.href)); },
+  refresh() {
+    const next = readLanguage();
+    if (language !== next) changeView(()=>{
+      language = next;
+      document.documentElement.lang = language;
+      render();
+    });
+  }
 };
 modules.set('navigation',{usePathname:()=>route, useSearchParams:()=>params, useRouter:()=>router});
 modules.set('link',{default:'a'});
@@ -87,18 +137,19 @@ function validation(register,t) {
     return error ? {success:false,error:{issues:[{message:t('errors.'+error)}]}} : {success:true,data:input};
   }};
 }
-const role = sessionStorage.getItem('previewRole');
+let role = sessionStorage.getItem('previewRole');
 const portal = createPortalDemo(farms,crops,farmCropsMap);
-const profile = {role,full_name:role==='farmer'?'Rajesh Patil':portal.guest};
+function profile() { return {role,full_name:role==='farmer'?'Rajesh Patil':portal.guest}; }
 function account(r) { return r ? {id:'demo',email:r+'@agritrails.dev',user_metadata:{role:r}} : null; }
 const auth = {
   async getUser() { return {data:{user:account(role)}}; },
   onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),
-  async signOut(){sessionStorage.removeItem('previewRole');},
+  async signOut(){role=null;sessionStorage.removeItem('previewRole');},
   async signInWithPassword({email,password}) {
     const r = email.split('@')[0];
     if (!['tourist','farmer'].includes(r) || email!==r+'@agritrails.dev' || password!=='123456')
       return {error:{message:'Offline preview. Use a demo account below.'}};
+    role = r;
     sessionStorage.setItem('previewRole',r);
     return {data:{user:account(r)}};
   },
@@ -107,7 +158,7 @@ const auth = {
 function createClient(){
   return {auth,from:()=>({
     select(){return this;},eq(){return this;},async in(){return {data:[]};},
-    async single(){return {data:role?profile:null};},maybeSingle(){return this.single();},update(){return this;},
+    async single(){return {data:role?profile():null};},maybeSingle(){return this.single();},update(){return this;},
     async insert(){throw Error('Reservations require the live service.');}
   })};
 }
@@ -115,7 +166,7 @@ modules.set('lib/supabase/client',{createClient});
 async function previewRequest(url,options={}) {
   const response=(body,status=200)=>Response.json(body,{status});
   if (url==='/api/farmer/overview') return role==='tourist'?response({},403):response(portal.overview());
-  if (url==='/api/tourist/bookings') return response({profile:{...profile,full_name:portal.guest},bookings:portal.stays});
+  if (url==='/api/tourist/bookings') return response({profile:profile(),bookings:portal.stays});
   const edit = url.match(/^\/api\/farmer\/(bookings|reservations|products|farms)\/([^/]+)\/(status|stock|publish)$/);
   if (edit && role!=='tourist' && ['PATCH','POST'].includes(options.method)) {
     const field = edit[3]==='publish'?'published':edit[3];
@@ -134,8 +185,8 @@ function page() {
   const view = validFarm ? section+'/[slug]/' : ['explore','login','dashboard'].includes(section)?section+'/':'';
   return [
     h('div',{className:'site-shell'},
-      h(require('components/Header').Header),
-      h(require('app/'+view+'page').default,{params:{slug}}),
+      h(require('components/Header').Header,{key:'header-'+role}),
+      h(require('app/'+view+'page').default,{key:route,params:{slug}}),
       h(require('components/Footer').Footer)),
     h(require('components/AgriGuide').AgriGuide)
   ];

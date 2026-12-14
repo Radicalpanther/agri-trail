@@ -86,7 +86,8 @@ function HarvestCalendar() {
         });
     }, []);
     const actualCurrentMonth = (0, ui.useMemo)(() => new Date().getMonth(), []);
-    const [selectedMonth, setSelectedMonth] = (0, ui.useState)(actualCurrentMonth);
+    const [selectedMonth, selectMonth] = (0, ui.useState)(actualCurrentMonth);
+    const setSelectedMonth = month => changeView(()=>selectMonth(month));
     const staysPerMonth = (0, ui.useMemo)(() => {
         return Array.from({ length: 12 }, (_, m) => {
             const activeCrops = crops.filter((crop) => crop.harvestMonths.includes(m));
