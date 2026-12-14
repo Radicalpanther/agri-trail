@@ -1,7 +1,7 @@
 // Shared sample records for the two local demo accounts.
 function createPortalDemo(farms, crops, farmCropsMap) {
   const {calculateBookingPrice} = require('lib/pricing');
-  const guest = 'Ananya Kulkarni';
+  const guest = 'Tourist';
   const today = new Date();
   function dateAt(offset) {
     return new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()+offset))
