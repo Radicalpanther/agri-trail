@@ -56,7 +56,7 @@ function Header() {
                 displayName = 'Rajesh Patil';
             }
             if (/qwerty/i.test(displayName) || userRole === 'tourist' || currentUser.email === 'tourist@agritrails.dev') {
-                displayName = 'Tourist';
+                displayName = portal.guest;
             }
             setRole(userRole);
             setUserName(displayName);

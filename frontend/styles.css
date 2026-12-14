@@ -614,6 +614,23 @@ button{cursor:pointer;color:inherit;background:0 0;border:0}
 .panel-title h2,.inventory-panel h2{letter-spacing:-.7px;margin:7px 0 0;font-size:20px}
 .listing-row,.visitor-row{border-top:1px solid #edf1eb;align-items:center;gap:12px;padding:11px 0;display:flex}
 .listing-row img{object-fit:cover;border-radius:10px;width:54px;height:54px}
+.farm-initials{display:grid;place-items:center;width:54px;height:54px;border-radius:10px;background:var(--mint);color:var(--forest);font-weight:700}
+.trip-photo img,.trip-photo .farm-initials{width:112px;height:88px;object-fit:cover;border-radius:10px}
+.trip-card{border-radius:16px;box-shadow:0 2px 12px #17352b0a}
+.listing-row>div:last-child,.visitor-row>div:last-child{flex:0 0 auto}
+.listing-row>div>div{flex-wrap:wrap}
+@media(max-width:600px){
+  .dashboard-grid,.dashboard-panel,.inventory-panel{min-width:0}
+  .dashboard-grid{grid-template-columns:minmax(0,1fr)}
+  .listing-row{display:grid;grid-template-columns:54px minmax(0,1fr) auto}
+  .listing-row>div:last-child{grid-column:2/-1;justify-content:flex-end}
+  .visitor-row{flex-wrap:wrap}
+  .visitor-row>div:first-child{flex-basis:150px!important}
+  .trip-photo,.trip-photo img{width:100%}
+  .trip-photo img{height:140px}
+  .trip-photo:has(.farm-initials){display:none}
+  .trip-card>div:first-child>div:last-child{text-align:left!important}
+}
 .listing-row>div,.visitor-row>div{flex:1;min-width:0}
 .listing-row h3{margin:0 0 3px;font-size:12.5px}
 .visitor-row h3{margin:0;font-size:12.5px}

@@ -14,6 +14,12 @@ const FarmListingModal_1 = require('components/FarmListingModal');
 const i18n = require('translations');
 const LocationPicker = ((props) => h(require('components/LocationPicker').LocationPicker, props));
 const TripMap = MapPreview;
+function PortalPhoto({farm}) {
+    const [failed,setFailed] = ui.useState(false);
+    const initials = farm.name.split(' ').slice(0,2).map(word=>word[0]).join('');
+    return failed ? h('span',{className:'farm-initials','aria-label':farm.name},initials)
+        : h('img',{src:farm.image_url,alt:farm.name,onError:()=>setFailed(true)});
+}
 function DashboardPage() {
     const t = (0, i18n.useTranslations)('dashboard');
     const tBooking = (0, i18n.useTranslations)('booking');
@@ -679,7 +685,7 @@ function DashboardPage() {
                 const checkInDate = booking.check_in;
                 const isPending = booking.status === 'pending';
                 const reservations = booking.reservations || [];
-                return (h("div", { key: booking.id, style: {
+                return (h("div", { className:"trip-card", key: booking.id, style: {
                         background: '#ffffff',
                         border: '1px solid var(--line)',
                         padding: '28px',
@@ -694,7 +700,9 @@ function DashboardPage() {
                             flexWrap: 'wrap',
                             gap: '12px',
                         } },
-                        h("div", null,
+                        h(link_1.default,{href:`/farms/${farm.slug}`,className:"trip-photo"},
+                            h(PortalPhoto,{farm})),
+                        h("div", {style:{flex:'1 1 220px'}},
                             h("div", { style: { display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' } },
                                 h("span", { className: `booking-status ${isPending ? 'pending' : ''}`, style: { textTransform: 'uppercase', fontSize: '10px', fontWeight: 800 } }, getStatusLabel(booking.status)),
                                 h("span", { style: { fontSize: '11px', color: 'var(--muted)', letterSpacing: '0.5px' } }, t('tourist.ref', { id: booking.id }))),
@@ -703,8 +711,7 @@ function DashboardPage() {
                                 h(lucide_ui.MapPin, { size: 13 }),
                                 " ",
                                 farm.place || 'Rural district',
-                                " \u00B7 ",
-                                farm.region)),
+                                farm.region && !farm.place?.includes(farm.region) ? ' · '+farm.region : '')),
                         h("div", { style: { textAlign: 'right' } },
                             h("strong", { style: { fontSize: '20px', color: 'var(--ink)' } }, (0, money_1.formatRupees)(booking.total_paise, locale)),
                             h("small", { style: { display: 'block', fontSize: '11px', color: 'var(--muted)', marginTop: '2px' } },
@@ -712,7 +719,7 @@ function DashboardPage() {
                                 " \u00B7 ",
                                 t('bookings.guestCount', { count: booking.guests })),
                             booking.check_in && (h("small", { style: { display: 'block', fontSize: '11px', color: 'var(--forest)', fontWeight: 700, marginTop: '2px' } }, t('tourist.arrival', {
-                                date: new Date(booking.check_in).toLocaleDateString(locale, {
+                                date: new Date(booking.check_in+'T12:00:00').toLocaleDateString(locale, {
                                     day: 'numeric',
                                     month: 'short',
                                     year: 'numeric',
@@ -812,10 +819,7 @@ function DashboardPage() {
                         displayedFarms.map((farm) => {
                             const isPub = farm.published !== false;
                             return (h("div", { className: "listing-row", key: farm.id },
-                                h("img", { src: farm.image_url, alt: farm.name, onError: (e) => {
-                                        e.currentTarget.onerror = null;
-                                        e.currentTarget.src = 'assets/placeholder.jpg';
-                                    } }),
+                                h(PortalPhoto,{farm}),
                                 h("div", { style: { flex: 1, minWidth: 0 } },
                                     h("h3", { style: { margin: '0 0 2px' } },
                                         h(link_1.default, { href: `/farms/${farm.slug}`, style: { color: 'inherit', textDecoration: 'none' } }, farm.name)),
